@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
-
+use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property int $id
  * @property string $name
@@ -28,7 +28,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'lastname', 'middlename', 'tel', 'email', 'login', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements  PasskeyUser
 {
@@ -53,10 +53,22 @@ class User extends Authenticatable implements  PasskeyUser
      */
     public function initials(): string
     {
-        $initials = Str::initials($this->name, true);
+        return Str::upper(Str::substr($this->lastname, 0, 1) . Str::substr($this->firstname, 0, 1));
+    }
 
-        return Str::length($initials) > 1
-            ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
-            : $initials;
+    public function fullName(): string
+    {
+     return trim("{$this->lastname} {$this->firstname} {$this->middlename}");
+    }
+
+    public function isAdmin(): bool
+    {
+      return $this->role === 'admin';
+    }
+
+    /** @return HasMany<Order, $this> */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 }
